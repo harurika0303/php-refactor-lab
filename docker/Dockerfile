@@ -1,0 +1,30 @@
+FROM php:8.2-cli
+
+# PostgreSQL クライアントと開発ツールをインストール
+RUN apt-get update && apt-get install -y \
+    postgresql-client \
+    git \
+    curl \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+# PHP PDO PostgreSQL extension をインストール
+RUN apt-get update && apt-get install -y \
+    libpq-dev \
+    && docker-php-ext-install pdo pdo_pgsql \
+    && rm -rf /var/lib/apt/lists/*
+
+# Composer をインストール
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# 作業ディレクトリを設定
+WORKDIR /app
+
+# いくつかの有用な PHP extensions をインストール
+RUN docker-php-ext-install \
+    opcache
+
+# php.ini を設定
+RUN echo 'memory_limit = 512M' >> /usr/local/etc/php/conf.d/php.ini
+
+CMD ["/bin/bash"]

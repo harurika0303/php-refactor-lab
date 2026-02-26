@@ -25,10 +25,10 @@ git clone <repository-url>
 cd php-refactor-lab
 
 # Docker イメージをビルド・起動
-docker-compose up -d
+docker compose up -d
 
 # PHPコンテナ内でComposerの依存を解決
-docker-compose exec php composer install
+docker compose exec php composer install
 ```
 
 ## プロジェクト構成
@@ -52,7 +52,7 @@ php-refactor-lab/
 ├── db/                         # データベース関連ファイル
 ├── phpunit.xml                 # PHPUnit設定
 ├── composer.json               # PHP依存管理
-├── docker-compose.yml          # Docker Compose設定
+├── compose.yaml                # Docker Compose設定
 └── README.md                   # このファイル
 ```
 
@@ -63,19 +63,19 @@ php-refactor-lab/
 #### 全テストを実行
 
 ```bash
-docker-compose exec php vendor/bin/phpunit
+docker compose exec php vendor/bin/phpunit
 ```
 
 #### 特定の問題のテストのみ実行
 
 ```bash
-docker-compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
+docker compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
 ```
 
 #### カバレッジレポート付きで実行
 
 ```bash
-docker-compose exec php vendor/bin/phpunit --coverage-html=coverage
+docker compose exec php vendor/bin/phpunit --coverage-html=coverage
 ```
 
 カバレッジレポートは `coverage/index.html` で確認できます。
@@ -83,7 +83,7 @@ docker-compose exec php vendor/bin/phpunit --coverage-html=coverage
 #### 特定のテストメソッドだけを実行
 
 ```bash
-docker-compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php --filter test_bad_version
+docker compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php --filter test_bad_version
 ```
 
 ### bad/ バージョンと good/ バージョンの切り替え
@@ -116,7 +116,7 @@ class Problem1CalculatorTest extends TestCase
 テスト実行時に、自動的に bad/ 版と good/ 版の両方がテストされます：
 
 ```bash
-docker-compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
+docker compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
 
 # 出力例:
 # Problem1CalculatorTest::test_calculation#0 (bad version) PASSED
@@ -127,23 +127,23 @@ docker-compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
 
 ```bash
 # PHP デバッグシェル
-docker-compose exec php php -a
+docker compose exec php php -a
 
 # PHP ファイル実行
-docker-compose exec php php src/problem1/bad/Calculator.php
+docker compose exec php php src/problem1/bad/Calculator.php
 
 # Composerコマンド実行
-docker-compose exec php composer update
+docker compose exec php composer update
 ```
 
 ### データベース操作
 
 ```bash
 # PostgreSQL にアクセス
-docker-compose exec postgres psql -U refactor_user -d refactor_lab
+docker compose exec postgres psql -U refactor_user -d refactor_lab
 
 # SQLデバッグ実行
-docker-compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.sql
+docker compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.sql
 ```
 
 ## テスト可能性の確保
@@ -217,28 +217,28 @@ tests/
 
 ```bash
 # 詳細なエラー出力を確認
-docker-compose exec php vendor/bin/phpunit -v
+docker compose exec php vendor/bin/phpunit -v
 
 # キャッシュをクリア
-docker-compose exec php rm -rf var/
-docker-compose exec php composer dump-autoload
+docker compose exec php rm -rf var/
+docker compose exec php composer dump-autoload
 ```
 
 ### Dockerが起動しない場合
 
 ```bash
 # ログを確認
-docker-compose logs -f
+docker compose logs -f
 
 # イメージを再ビルド
-docker-compose down
-docker-compose build --no-cache
-docker-compose up -d
+docker compose down
+docker compose build --no-cache
+docker compose up -d
 ```
 
 ### データベース初期化の確認
 
 ```bash
 # テーブル一覧確認
-docker-compose exec postgres psql -U refactor_user -d refactor_lab -c "\\dt"
+docker compose exec postgres psql -U refactor_user -d refactor_lab -c "\\dt"
 ```
