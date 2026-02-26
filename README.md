@@ -139,11 +139,11 @@ docker-compose exec php composer update
 ### データベース操作
 
 ```bash
-# MySQL にアクセス
-docker-compose exec mysql mysql -h localhost -u root -p<password> refactor_lab
+# PostgreSQL にアクセス
+docker-compose exec postgres psql -U refactor_user -d refactor_lab
 
 # SQLデバッグ実行
-docker-compose exec mysql mysql -h localhost -u root -p<password> refactor_lab < db/queries.sql
+docker-compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.sql
 ```
 
 ## テスト可能性の確保
@@ -240,5 +240,5 @@ docker-compose up -d
 
 ```bash
 # テーブル一覧確認
-docker-compose exec mysql mysql -h localhost -u root -p<password> refactor_lab -e "SHOW TABLES;"
+docker-compose exec postgres psql -U refactor_user -d refactor_lab -c "\\dt"
 ```
