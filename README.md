@@ -146,6 +146,21 @@ docker compose exec postgres psql -U refactor_user -d refactor_lab
 docker compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.sql
 ```
 
+### pgAdmin でのデータベース管理
+
+データベースの内容を視覚的に確認・管理できます。
+
+- **URL**: http://localhost:8080
+- **Email**: `admin@example.com`
+- **Password**: `admin123`
+
+起動後、PostgreSQL サーバーを登録する際は：
+- **Host**: `postgres`
+- **Port**: `5432`
+- **User**: `refactor_user`
+- **Password**: `refactor_password`
+- **Database**: `refactor_lab`
+
 ## テスト可能性の確保
 
 ### テスト前後のデータベース状態管理
