@@ -88,14 +88,39 @@ docker-compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php --fi
 
 ### bad/ バージョンと good/ バージョンの切り替え
 
-テストコード内で実装を切り替え可能になっています：
+PHPUnit の **DataProvider** パターンを使用して、一つのテストメソッドで両バージョンを自動的にテストします：
 
 ```php
-// bad/ 版をテストする場合
-$calculator = new \App\Bad\Problem1\Calculator();
+class Problem1CalculatorTest extends TestCase
+{
+    #[DataProvider('versionProvider')]
+    public function test_calculation(string $namespace)
+    {
+        $class = $namespace . 'Problem1\\Calculator';
+        $calculator = new $class();
+        
+        // テストコード（両バージョンで実行）
+        $this->assertEquals(5, $calculator->add(2, 3));
+    }
 
-// good/ 版をテストする場合
-$calculator = new \App\Good\Problem1\Calculator();
+    public static function versionProvider(): array
+    {
+        return [
+            'bad version' => ['App\\Bad\\'],
+            'good version' => ['App\\Good\\'],
+        ];
+    }
+}
+```
+
+テスト実行時に、自動的に bad/ 版と good/ 版の両方がテストされます：
+
+```bash
+docker-compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
+
+# 出力例:
+# Problem1CalculatorTest::test_calculation#0 (bad version) PASSED
+# Problem1CalculatorTest::test_calculation#1 (good version) PASSED
 ```
 
 ### PHPコンテナでのクイック実行

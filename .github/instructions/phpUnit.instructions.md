@@ -36,26 +36,43 @@ PHPのソースコードがクソコードであっても、テストコード�
 
 ### テスト構成例
 
+PHPUnit の **DataProvider** パターンを使用して、一つのテストメソッドで両バージョンをテストします：
+
 ```php
 namespace Tests\Problem1;
 
+use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class CalculatorTest extends TestCase
 {
-    // bad 版のテスト
-    public function test_bad_version()
+    #[DataProvider('versionProvider')]
+    public function test_calculation(string $namespace)
     {
-        $calculator = new \App\Bad\Calculator();
-        // ...
+        $class = $namespace . 'Problem1\\Calculator';
+        $calculator = new $class();
+
+        // 期待される動作をテスト（両バージョンで実行）
+        $this->assertEquals(5, $calculator->add(2, 3));
+        $this->assertEquals(-1, $calculator->subtract(2, 3));
     }
 
-    // good 版のテスト
-    public function test_good_version()
+    public static function versionProvider(): array
     {
-        $calculator = new \App\Good\Calculator();
-        // ...
+        return [
+            'bad version' => ['App\\Bad\\'],
+            'good version' => ['App\\Good\\'],
+        ];
     }
 }
 ```
+
+### 利点
+
+- テストロジックを **１度だけ記述**
+- bad/ と good/ が **自動的に両方テストされる**
+- テスト結果に `bad version` `good version` と **明確に表示**
+- DRY 原則に従い、保守性が高い
 
 ## ディレクトリ構造
 
