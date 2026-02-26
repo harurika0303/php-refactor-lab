@@ -42,9 +42,9 @@ php-refactor-lab/
 │       ├── phpUnit.instructions.md
 │       └── db.instructions.md
 ├── src/
-│   └── problem{N}/
-│       ├── bad/               # リファクタリング前のクソコード
-│       └── good/              # リファクタリング後の改善版コード
+│   └── Problem{N}/             # 問題番号（Pascal Case）
+│       ├── Bad/               # リファクタリング前のクソコード
+│       └── Good/              # リファクタリング後の改善版コード
 ├── tests/                      # PHPUnitテストコード
 ├── docker/
 │   ├── Dockerfile             # PHP環境定義
@@ -91,23 +91,23 @@ docker compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php --fi
 PHPUnit の **DataProvider** パターンを使用して、一つのテストメソッドで両バージョンを自動的にテストします：
 
 ```php
-class Problem1CalculatorTest extends TestCase
+class Problem1ConfigManagerTest extends TestCase
 {
     #[DataProvider('versionProvider')]
     public function test_calculation(string $namespace)
     {
-        $class = $namespace . 'Problem1\\Calculator';
-        $calculator = new $class();
+        $class = $namespace . 'ConfigManager';
+        $manager = new $class();
         
         // テストコード（両バージョンで実行）
-        $this->assertEquals(5, $calculator->add(2, 3));
+        $this->assertEquals('TestApp', $manager->get('app_name'));
     }
 
     public static function versionProvider(): array
     {
         return [
-            'bad version' => ['App\\Bad\\'],
-            'good version' => ['App\\Good\\'],
+            'bad version' => ['App\\Problem1\\Bad\\'],
+            'good version' => ['App\\Problem1\\Good\\'],
         ];
     }
 }
@@ -116,11 +116,11 @@ class Problem1CalculatorTest extends TestCase
 テスト実行時に、自動的に bad/ 版と good/ 版の両方がテストされます：
 
 ```bash
-docker compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
+docker compose exec php vendor/bin/phpunit tests/Problem1ConfigManagerTest.php
 
 # 出力例:
-# Problem1CalculatorTest::test_calculation#0 (bad version) PASSED
-# Problem1CalculatorTest::test_calculation#1 (good version) PASSED
+# Problem1ConfigManagerTest::test_set_and_get#0 (bad version) PASSED
+# Problem1ConfigManagerTest::test_set_and_get#1 (good version) PASSED
 ```
 
 ### PHPコンテナでのクイック実行
@@ -130,7 +130,7 @@ docker compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
 docker compose exec php php -a
 
 # PHP ファイル実行
-docker compose exec php php src/problem1/bad/Calculator.php
+docker compose exec php php src/Problem1/Bad/ConfigManager.php
 
 # Composerコマンド実行
 docker compose exec php composer update
@@ -180,7 +180,7 @@ docker compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.
 新しいリファクタリング問題を作成する場合は、以下の流れに従います：
 
 1. **ソースコード実装フェーズ**
-   - [ ] `src/problem{N}/bad/` にクソコードを実装
+   - [ ] `src/Problem{N}/Bad/` にクソコードを実装
    - [ ] コードの動作を手動確認
    - [ ] ユーザーの了承を得る
 
@@ -199,14 +199,17 @@ docker compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.
 
 ```
 src/
-└── problem1/
-    ├── bad/
-    │   └── Calculator.php      # 長いメソッドのアンチパターン
-    └── good/
-        └── Calculator.php      # 責任を分離したバージョン
+└── Problem1/               # 問題番号（Pascal Case）
+    ├── Bad/
+    │   └── ConfigManager.php      # グローバル変数のアンチパターン
+    └── Good/
+        └── ConfigManager.php      # インスタンス変数で改善したバージョン
 tests/
-└── Problem1CalculatorTest.php
+└── Problem1ConfigManagerTest.php
 ```
+
+**重要**: ディレクトリ名とnamespaceはPascal Case（`Problem1`、`Bad`、`Good`）を使用してください。
+これにより、`composer.json` の autoload 設定（`"App\\": "src/"`）で自動的に全ての問題が認識されます。
 
 ## 指示書
 

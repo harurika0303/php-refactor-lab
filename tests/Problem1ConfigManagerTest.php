@@ -12,7 +12,7 @@ class Problem1ConfigManagerTest extends TestCase
     #[DataProvider('versionProvider')]
     public function test_set_and_get(string $namespace): void
     {
-        $class = $namespace . 'Problem1\\ConfigManager';
+        $class = $namespace . 'ConfigManager';
         $manager = new $class();
 
         $manager->set('app_name', 'TestApp');
@@ -23,7 +23,7 @@ class Problem1ConfigManagerTest extends TestCase
     #[DataProvider('versionProvider')]
     public function test_get_with_default_value(string $namespace): void
     {
-        $class = $namespace . 'Problem1\\ConfigManager';
+        $class = $namespace . 'ConfigManager';
         $manager = new $class();
 
         $this->assertEquals('default_value', $manager->get('nonexistent', 'default_value'));
@@ -32,7 +32,7 @@ class Problem1ConfigManagerTest extends TestCase
     #[DataProvider('versionProvider')]
     public function test_load_defaults(string $namespace): void
     {
-        $class = $namespace . 'Problem1\\ConfigManager';
+        $class = $namespace . 'ConfigManager';
         $manager = new $class();
 
         $manager->loadDefaults();
@@ -45,7 +45,7 @@ class Problem1ConfigManagerTest extends TestCase
     #[DataProvider('versionProvider')]
     public function test_get_database_with_defaults(string $namespace): void
     {
-        $class = $namespace . 'Problem1\\ConfigManager';
+        $class = $namespace . 'ConfigManager';
         $manager = new $class();
 
         $db = $manager->getDatabase();
@@ -59,7 +59,7 @@ class Problem1ConfigManagerTest extends TestCase
     #[DataProvider('versionProvider')]
     public function test_set_database(string $namespace): void
     {
-        $class = $namespace . 'Problem1\\ConfigManager';
+        $class = $namespace . 'ConfigManager';
         $manager = new $class();
 
         $manager->setDatabase('postgres.example.com', 5432, 'refactor_user', 'password123');
@@ -74,7 +74,7 @@ class Problem1ConfigManagerTest extends TestCase
     #[DataProvider('versionProvider')]
     public function test_reset(string $namespace): void
     {
-        $class = $namespace . 'Problem1\\ConfigManager';
+        $class = $namespace . 'ConfigManager';
         $manager = new $class();
 
         $manager->set('key1', 'value1');
@@ -89,8 +89,8 @@ class Problem1ConfigManagerTest extends TestCase
     public static function versionProvider(): array
     {
         return [
-            'bad version' => ['App\\Bad\\'],
-            // 'good version' => ['App\\Good\\'], // TODO: good/ を実装したら有効化
+            'bad version' => ['App\\Problem1\\Bad\\'],
+            // 'good version' => ['App\\Problem1\\Good\\'], // TODO: good/ を実装したら有効化
         ];
     }
 }

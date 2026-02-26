@@ -132,22 +132,22 @@ public function calculateTotal() { ... }
 {
   "autoload": {
     "psr-4": {
-      "App\\Bad\\": "src/*/bad/",
-      "App\\Good\\": "src/*/good/",
+      "App\\": "src/",
       "Tests\\": "tests/"
     }
   }
 }
 ```
 
-このマッピングにより：
+このマッピングにより、**問題を追加するたびに composer.json を変更する必要がありません**：
 
-- `App\Bad\Problem1\Calculator` → `src/problem1/bad/Calculator.php`
-- `App\Good\Problem1\Calculator` → `src/problem1/good/Calculator.php`
-- `Tests\Problem1CalculatorTest` → `tests/Problem1CalculatorTest.php`
+- `App\Problem1\Bad\ConfigManager` → `src/Problem1/Bad/ConfigManager.php`
+- `App\Problem1\Good\ConfigManager` → `src/Problem1/Good/ConfigManager.php`
+- `App\Problem2\Bad\Calculator` → `src/Problem2/Bad/Calculator.php`
+- `Tests\Problem1ConfigManagerTest` → `tests/Problem1ConfigManagerTest.php`
 
 オートロードの更新が必要な場合：
 
 ```bash
-docker-compose exec php composer dump-autoload
+docker compose exec php composer dump-autoload
 ```

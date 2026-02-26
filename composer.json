@@ -19,7 +19,7 @@
     },
     "autoload": {
         "psr-4": {
-            "App\\Bad\\Problem1\\": "src/problem1/bad/",
+            "App\\": "src/",
             "Tests\\": "tests/"
         }
     },

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Bad\Problem1;
+namespace App\Problem1\Bad;
 
 // ❌ グローバル変数の濫用：設定をグローバル変数で管理
 global $APP_CONFIG;
