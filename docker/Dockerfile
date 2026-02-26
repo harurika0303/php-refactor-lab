@@ -27,4 +27,9 @@ RUN docker-php-ext-install \
 # php.ini を設定
 RUN echo 'memory_limit = 512M' >> /usr/local/etc/php/conf.d/php.ini
 
+# Docker エントリーポイントをコピー
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["/bin/bash"]
