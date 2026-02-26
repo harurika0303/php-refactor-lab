@@ -90,7 +90,7 @@ class Problem1ConfigManagerTest extends TestCase
     {
         return [
             'bad version' => ['App\\Problem1\\Bad\\'],
-            // 'good version' => ['App\\Problem1\\Good\\'], // TODO: good/ を実装したら有効化
+            'good version' => ['App\\Problem1\\Good\\'],
         ];
     }
 }

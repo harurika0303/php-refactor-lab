@@ -209,8 +209,8 @@ tests/
 ```
 
 **各ファイルの構成:**
-- **Bad/ConfigManager.php**: ファイル冒頭にコメントブロックがあり、問題点（❌）と実装内容が記載されています
-- **Good/ConfigManager.php**: ファイル冒頭にリファクタリングのヒント（✅）と実装ステップが記載されています
+- **Bad/ConfigManager.php**: ファイル冒頭にコメントブロックがあり、問題点（❌）、期待される挙動、実装内容が記載されています
+- **Good/ConfigManager.php**: Bad版のコード部分をコピーしたもの（コメントブロック削除、namespaceのみ変更）。ユーザーがリファクタリングを実践する対象ファイルです
 
 **重要**: ディレクトリ名とnamespaceはPascal Case（`Problem1`、`Bad`、`Good`）を使用してください。
 これにより、`composer.json` の autoload 設定（`"App\\": "src/"`）で自動的に全ての問題が認識されます。
