@@ -34,18 +34,26 @@ docker-compose exec php composer install
 ## プロジェクト構成
 
 ```
-.github/instructions/       # Copilot用指示書
-src/
-  └── problem{N}/
-      ├── bad/             # リファクタリング前のクソコード
-      └── good/            # リファクタリング後の改善版コード
-tests/                      # PHPUnitテストコード
-docker/
-  ├── Dockerfile           # PHP環境定義
-  └── init-db/             # DB初期化スクリプト
-db/                         # データベース関連ファイル
-phpunit.xml                 # PHPUnit設定
-composer.json               # PHP依存管理
+php-refactor-lab/
+├── .github/
+│   └── instructions/           # Copilot用指示書
+│       ├── general.instructions.md
+│       ├── php.instructions.md
+│       ├── phpUnit.instructions.md
+│       └── db.instructions.md
+├── src/
+│   └── problem{N}/
+│       ├── bad/               # リファクタリング前のクソコード
+│       └── good/              # リファクタリング後の改善版コード
+├── tests/                      # PHPUnitテストコード
+├── docker/
+│   ├── Dockerfile             # PHP環境定義
+│   └── init-db/               # DB初期化スクリプト
+├── db/                         # データベース関連ファイル
+├── phpunit.xml                 # PHPUnit設定
+├── composer.json               # PHP依存管理
+├── docker-compose.yml          # Docker Compose設定
+└── README.md                   # このファイル
 ```
 
 ## 使用方法
