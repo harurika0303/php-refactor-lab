@@ -24,8 +24,13 @@ WORKDIR /app
 RUN docker-php-ext-install \
     opcache
 
+# pcov (コードカバレッジドライバー) をインストール
+RUN pecl install pcov \
+    && docker-php-ext-enable pcov
+
 # php.ini を設定
-RUN echo 'memory_limit = 512M' >> /usr/local/etc/php/conf.d/php.ini
+RUN echo 'memory_limit = 512M' >> /usr/local/etc/php/conf.d/php.ini \
+    && echo 'pcov.enabled = 1' >> /usr/local/etc/php/conf.d/php.ini
 
 # Docker エントリーポイントをコピー
 COPY docker-entrypoint.sh /usr/local/bin/
