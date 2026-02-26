@@ -25,10 +25,10 @@ git clone <repository-url>
 cd php-refactor-lab
 
 # Docker イメージをビルド・起動
-docker-compose up -d
+docker compose up -d
 
 # PHPコンテナ内でComposerの依存を解決
-docker-compose exec php composer install
+docker compose exec php composer install
 ```
 
 ## プロジェクト構成
@@ -42,9 +42,9 @@ php-refactor-lab/
 │       ├── phpUnit.instructions.md
 │       └── db.instructions.md
 ├── src/
-│   └── problem{N}/
-│       ├── bad/               # リファクタリング前のクソコード
-│       └── good/              # リファクタリング後の改善版コード
+│   └── Problem{N}/             # 問題番号（Pascal Case）
+│       ├── Bad/               # リファクタリング前のクソコード
+│       └── Good/              # リファクタリング後の改善版コード
 ├── tests/                      # PHPUnitテストコード
 ├── docker/
 │   ├── Dockerfile             # PHP環境定義
@@ -52,7 +52,7 @@ php-refactor-lab/
 ├── db/                         # データベース関連ファイル
 ├── phpunit.xml                 # PHPUnit設定
 ├── composer.json               # PHP依存管理
-├── docker-compose.yml          # Docker Compose設定
+├── compose.yaml                # Docker Compose設定
 └── README.md                   # このファイル
 ```
 
@@ -63,19 +63,19 @@ php-refactor-lab/
 #### 全テストを実行
 
 ```bash
-docker-compose exec php vendor/bin/phpunit
+docker compose exec php vendor/bin/phpunit
 ```
 
 #### 特定の問題のテストのみ実行
 
 ```bash
-docker-compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
+docker compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
 ```
 
 #### カバレッジレポート付きで実行
 
 ```bash
-docker-compose exec php vendor/bin/phpunit --coverage-html=coverage
+docker compose exec php vendor/bin/phpunit --coverage-html=coverage
 ```
 
 カバレッジレポートは `coverage/index.html` で確認できます。
@@ -83,7 +83,7 @@ docker-compose exec php vendor/bin/phpunit --coverage-html=coverage
 #### 特定のテストメソッドだけを実行
 
 ```bash
-docker-compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php --filter test_bad_version
+docker compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php --filter test_bad_version
 ```
 
 ### bad/ バージョンと good/ バージョンの切り替え
@@ -91,23 +91,23 @@ docker-compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php --fi
 PHPUnit の **DataProvider** パターンを使用して、一つのテストメソッドで両バージョンを自動的にテストします：
 
 ```php
-class Problem1CalculatorTest extends TestCase
+class Problem1ConfigManagerTest extends TestCase
 {
     #[DataProvider('versionProvider')]
     public function test_calculation(string $namespace)
     {
-        $class = $namespace . 'Problem1\\Calculator';
-        $calculator = new $class();
+        $class = $namespace . 'ConfigManager';
+        $manager = new $class();
         
         // テストコード（両バージョンで実行）
-        $this->assertEquals(5, $calculator->add(2, 3));
+        $this->assertEquals('TestApp', $manager->get('app_name'));
     }
 
     public static function versionProvider(): array
     {
         return [
-            'bad version' => ['App\\Bad\\'],
-            'good version' => ['App\\Good\\'],
+            'bad version' => ['App\\Problem1\\Bad\\'],
+            'good version' => ['App\\Problem1\\Good\\'],
         ];
     }
 }
@@ -116,35 +116,50 @@ class Problem1CalculatorTest extends TestCase
 テスト実行時に、自動的に bad/ 版と good/ 版の両方がテストされます：
 
 ```bash
-docker-compose exec php vendor/bin/phpunit tests/Problem1CalculatorTest.php
+docker compose exec php vendor/bin/phpunit tests/Problem1ConfigManagerTest.php
 
 # 出力例:
-# Problem1CalculatorTest::test_calculation#0 (bad version) PASSED
-# Problem1CalculatorTest::test_calculation#1 (good version) PASSED
+# Problem1ConfigManagerTest::test_set_and_get#0 (bad version) PASSED
+# Problem1ConfigManagerTest::test_set_and_get#1 (good version) PASSED
 ```
 
 ### PHPコンテナでのクイック実行
 
 ```bash
 # PHP デバッグシェル
-docker-compose exec php php -a
+docker compose exec php php -a
 
 # PHP ファイル実行
-docker-compose exec php php src/problem1/bad/Calculator.php
+docker compose exec php php src/Problem1/Bad/ConfigManager.php
 
 # Composerコマンド実行
-docker-compose exec php composer update
+docker compose exec php composer update
 ```
 
 ### データベース操作
 
 ```bash
 # PostgreSQL にアクセス
-docker-compose exec postgres psql -U refactor_user -d refactor_lab
+docker compose exec postgres psql -U refactor_user -d refactor_lab
 
 # SQLデバッグ実行
-docker-compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.sql
+docker compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.sql
 ```
+
+### pgAdmin でのデータベース管理
+
+データベースの内容を視覚的に確認・管理できます。
+
+- **URL**: http://localhost:8080
+- **Email**: `admin@example.com`
+- **Password**: `admin123`
+
+起動後、PostgreSQL サーバーを登録する際は：
+- **Host**: `postgres`
+- **Port**: `5432`
+- **User**: `refactor_user`
+- **Password**: `refactor_password`
+- **Database**: `refactor_lab`
 
 ## テスト可能性の確保
 
@@ -165,7 +180,7 @@ docker-compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.
 新しいリファクタリング問題を作成する場合は、以下の流れに従います：
 
 1. **ソースコード実装フェーズ**
-   - [ ] `src/problem{N}/bad/` にクソコードを実装
+   - [ ] `src/Problem{N}/Bad/` にクソコードを実装
    - [ ] コードの動作を手動確認
    - [ ] ユーザーの了承を得る
 
@@ -177,15 +192,6 @@ docker-compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.
 3. **ドキュメント整備**
    - [ ] bad/ にアンチパターン説明をコメントで記載
    - [ ] good/ に改善ポイント例をコメントで記載（解答ではなく指針）
-   - [ ] 必要に応じて本 README に問題説明を追加
-
-## リファクタリング版実装の学習
-
-上記を完了した後、`src/problem{N}/good/` に自分で改善版を実装して学習を進めてください：
-
-- [ ] `src/problem{N}/good/` に自分で改善版を実装
-- [ ] good/ 版でテストが成功することを確認
-- [ ] bad/ 版と比較して改善箇所を理解
 
 ## ファイル構成の例
 
@@ -193,14 +199,21 @@ docker-compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.
 
 ```
 src/
-└── problem1/
-    ├── bad/
-    │   └── Calculator.php      # 長いメソッドのアンチパターン
-    └── good/
-        └── Calculator.php      # 責任を分離したバージョン
+└── Problem1/               # 問題番号（Pascal Case）
+    ├── Bad/
+    │   └── ConfigManager.php      # グローバル変数のアンチパターン
+    └── Good/
+        └── ConfigManager.php      # インスタンス変数で改善したバージョン
 tests/
-└── Problem1CalculatorTest.php
+└── Problem1ConfigManagerTest.php
 ```
+
+**各ファイルの構成:**
+- **Bad/ConfigManager.php**: ファイル冒頭にコメントブロックがあり、問題点（❌）、期待される挙動、実装内容が記載されています
+- **Good/ConfigManager.php**: Bad版のコード部分をコピーしたもの（コメントブロック削除、namespaceのみ変更）。ユーザーがリファクタリングを実践する対象ファイルです
+
+**重要**: ディレクトリ名とnamespaceはPascal Case（`Problem1`、`Bad`、`Good`）を使用してください。
+これにより、`composer.json` の autoload 設定（`"App\\": "src/"`）で自動的に全ての問題が認識されます。
 
 ## 指示書
 
@@ -217,28 +230,28 @@ tests/
 
 ```bash
 # 詳細なエラー出力を確認
-docker-compose exec php vendor/bin/phpunit -v
+docker compose exec php vendor/bin/phpunit -v
 
 # キャッシュをクリア
-docker-compose exec php rm -rf var/
-docker-compose exec php composer dump-autoload
+docker compose exec php rm -rf var/
+docker compose exec php composer dump-autoload
 ```
 
 ### Dockerが起動しない場合
 
 ```bash
 # ログを確認
-docker-compose logs -f
+docker compose logs -f
 
 # イメージを再ビルド
-docker-compose down
-docker-compose build --no-cache
-docker-compose up -d
+docker compose down
+docker compose build --no-cache
+docker compose up -d
 ```
 
 ### データベース初期化の確認
 
 ```bash
 # テーブル一覧確認
-docker-compose exec postgres psql -U refactor_user -d refactor_lab -c "\\dt"
+docker compose exec postgres psql -U refactor_user -d refactor_lab -c "\\dt"
 ```

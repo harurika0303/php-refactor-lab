@@ -49,7 +49,7 @@ class CalculatorTest extends TestCase
     #[DataProvider('versionProvider')]
     public function test_calculation(string $namespace)
     {
-        $class = $namespace . 'Problem1\\Calculator';
+        $class = $namespace . 'Calculator';
         $calculator = new $class();
 
         // 期待される動作をテスト（両バージョンで実行）
@@ -60,8 +60,8 @@ class CalculatorTest extends TestCase
     public static function versionProvider(): array
     {
         return [
-            'bad version' => ['App\\Bad\\'],
-            'good version' => ['App\\Good\\'],
+            'bad version' => ['App\\Problem1\\Bad\\'],
+            'good version' => ['App\\Problem1\\Good\\'],
         ];
     }
 }

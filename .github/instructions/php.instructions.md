@@ -97,32 +97,98 @@ class Calculator { ... }
 
 ### コメント方針（クソコード側）
 
-クソコード（bad/）には、リファクタリング対象のアンチパターンを示すコメントを明記する：
+クソコード（bad/）には、**ファイルの最初にコメントブロックを作成**し、アンチパターンと実装内容を明記する：
 
 ```php
-// ❌ 【アンチパターン】グローバル変数の使用
-// グローバル状態に依存しており、テストが困難で副作用がある
-global $config;
+<?php
 
-// ❌ 【アンチパターン】長いメソッド（God Method）
-// 複数の責任を持つメソッドで、保守性が低く変更に脆い
-public function processOrder() { ... }
+declare(strict_types=1);
+
+namespace App\Problem1\Bad;
+
+/**
+ * Problem1: グローバル変数の濫用
+ *
+ * ## 問題点（アンチパターン）
+ *
+ * ❌ グローバル変数で設定を管理している
+ *    - $APP_CONFIG, $CACHE_DATA をグローバル変数として使用
+ *    - 複数のインスタンス間で状態が共有される
+ *    - テストの分離が困難（グローバル状態の汚染）
+ *
+ * ❌ 予測不可能な動作
+ *    - 異なるインスタンスで set() を呼ぶと、互いに影響し合う
+ *    - 複数のグローバル変数を参照しており、動作が追いにくい
+ *
+ * ## 期待される挙動
+ *
+ * - set(key, value): 指定したキーに値を設定する
+ * - get(key, default): 指定したキーの値を取得する。存在しない場合はデフォルト値を返す
+ * - loadDefaults(): アプリケーションのデフォルト設定を読み込む
+ *   - app_name: 'MyApp'
+ *   - app_version: '1.0.0'
+ *   - debug_mode: false
+ * - reset(): 全ての設定をクリアする
+ *
+ * ## 実装内容
+ *
+ * - グローバル変数で設定値、キャッシュを管理
+ * - 各メソッドで global キーワードを使用してアクセス
+ * - 設定の取得・設定、デフォルト値のロード機能
+ */
+
+class ConfigManager
+{
+    // コード内には詳細なコメントを付けず、シンプルに実装する
+    public function set(string $key, mixed $value): void
+    {
+        global $APP_CONFIG;
+        $APP_CONFIG[$key] = $value;
+    }
+}
 ```
 
 ### コメント方針（改善版）
 
-改善版（good/）には、改善のポイントをコメントで示す：
+改善版（good/）には、**bad/ のコード部分をそのままコピー**し、以下のみを変更する：
 
 ```php
-// ✅ 【改善】依存性注入でグローバル状態を排除
-// テストが容易で、副作用がない依存性注入パターン
-public function __construct(ConfigInterface $config) { ... }
+<?php
 
-// ✅ 【改善】責任を分離したメソッド
-// 単一責任の原則に従い、変更に強い設計
-public function validateOrder() { ... }
-public function calculateTotal() { ... }
+declare(strict_types=1);
+
+namespace App\Problem1\Good;  // ← namespaceのみ変更
+
+// コメントブロックは削除する
+
+global $APP_CONFIG;
+global $CACHE_DATA;
+global $USER_SETTINGS;
+
+$APP_CONFIG = [];
+$CACHE_DATA = [];
+$USER_SETTINGS = [];
+
+class ConfigManager
+{
+    // bad/ と同じコード実装
+    public function set(string $key, mixed $value): void
+    {
+        global $APP_CONFIG;
+        $APP_CONFIG[$key] = $value;
+    }
+
+    // ... 以下同様
+}
 ```
+
+**重要:**
+
+- good/ は最初は bad/ と同じクソコードを配置する
+- コメントブロックは全て削除し、シンプルなコードのみにする
+- namespace だけを `Good` に変更する
+- これによりユーザーがすぐにリファクタリングを開始できる
+- AI は good/ に改善版を実装してはいけない
 
 ## オートロード設定（Composer）
 
@@ -132,22 +198,22 @@ public function calculateTotal() { ... }
 {
   "autoload": {
     "psr-4": {
-      "App\\Bad\\": "src/*/bad/",
-      "App\\Good\\": "src/*/good/",
+      "App\\": "src/",
       "Tests\\": "tests/"
     }
   }
 }
 ```
 
-このマッピングにより：
+このマッピングにより、**問題を追加するたびに composer.json を変更する必要がありません**：
 
-- `App\Bad\Problem1\Calculator` → `src/problem1/bad/Calculator.php`
-- `App\Good\Problem1\Calculator` → `src/problem1/good/Calculator.php`
-- `Tests\Problem1CalculatorTest` → `tests/Problem1CalculatorTest.php`
+- `App\Problem1\Bad\ConfigManager` → `src/Problem1/Bad/ConfigManager.php`
+- `App\Problem1\Good\ConfigManager` → `src/Problem1/Good/ConfigManager.php`
+- `App\Problem2\Bad\Calculator` → `src/Problem2/Bad/Calculator.php`
+- `Tests\Problem1ConfigManagerTest` → `tests/Problem1ConfigManagerTest.php`
 
 オートロードの更新が必要な場合：
 
 ```bash
-docker-compose exec php composer dump-autoload
+docker compose exec php composer dump-autoload
 ```
