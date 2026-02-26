@@ -17,21 +17,21 @@
     </testsuite>
   </testsuites>
 
-  <coverage processUncoveredFiles="true" pathCoverage="false">
+  <coverage pathCoverage="false">
     <report>
       <html outputDirectory="coverage" />
       <text outputFile="php://stdout" />
     </report>
-    <exclude>
-      <directory>vendor</directory>
-      <directory>tests</directory>
-    </exclude>
   </coverage>
 
   <source>
     <include>
       <directory>src</directory>
     </include>
+    <exclude>
+      <directory>vendor</directory>
+      <directory>tests</directory>
+    </exclude>
   </source>
 
   <php>

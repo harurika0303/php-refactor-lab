@@ -192,15 +192,6 @@ docker compose exec postgres psql -U refactor_user -d refactor_lab < db/queries.
 3. **ドキュメント整備**
    - [ ] bad/ にアンチパターン説明をコメントで記載
    - [ ] good/ に改善ポイント例をコメントで記載（解答ではなく指針）
-   - [ ] 必要に応じて本 README に問題説明を追加
-
-## リファクタリング版実装の学習
-
-上記を完了した後、`src/problem{N}/good/` に自分で改善版を実装して学習を進めてください：
-
-- [ ] `src/problem{N}/good/` に自分で改善版を実装
-- [ ] good/ 版でテストが成功することを確認
-- [ ] bad/ 版と比較して改善箇所を理解
 
 ## ファイル構成の例
 
